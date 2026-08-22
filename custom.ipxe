@@ -33,7 +33,7 @@ boot || goto custom_exit
 imgfree
 set hiren_url ${base_url}/hirenbootcd
 kernel http://${boot_domain}/wimboot
-initrd -n bootmgr  ${hiren_url}/bootmgr          bootmgr
+initrd -n bootmgr  ${hiren_url}/BOOTMGR          bootmgr
 initrd -n bcd      ${hiren_url}/boot/bcd         bcd
 initrd -n boot.sdi ${hiren_url}/boot/boot.sdi    boot.sdi
 initrd -n boot.wim ${hiren_url}/sources/boot.wim boot.wim
