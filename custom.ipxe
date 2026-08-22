@@ -14,8 +14,12 @@ item --gap Other bootdisks
 item plpbt ${space} Plop Boot Manager Boot
 item plpbtin ${space} Plop Boot Manager Install
 item bartdisk ${space} Bartdisk (WinXP install)
+item --gap Windows PE
+item hirenbootcd ${space} Hiren's BootCD PE
 choose imgname || goto custom_exit
 echo ${cls}
+
+iseq ${imgname} hirenbootcd && goto hirenbootcd
 goto custom_install
 goto custom_exit
 
@@ -24,6 +28,16 @@ imgfree
 kernel ${memdisk}
 initrd ${base_url}/floppies/${imgname}.img
 boot || goto custom_exit
+
+:hirenbootcd
+imgfree
+set hiren_url http://192.168.0.2:8081/hirenbootcd
+kernel http://${boot_domain}/wimboot
+initrd -n bootmgr  ${hiren_url}/bootmgr          bootmgr
+initrd -n bcd      ${hiren_url}/boot/bcd         bcd
+initrd -n boot.sdi ${hiren_url}/boot/boot.sdi    boot.sdi
+initrd -n boot.wim ${hiren_url}/sources/boot.wim boot.wim
+boot
 
 :sample_second_menu
 echo Chains into another menu...
