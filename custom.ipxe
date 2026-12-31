@@ -14,14 +14,16 @@ item --gap Other bootdisks
 item plpbt ${space} Plop Boot Manager Boot
 item plpbtin ${space} Plop Boot Manager Install
 item bartdisk ${space} Bartdisk (WinXP install)
+item --gap Imaging
+item rescuezilla ${space} Rescuezilla 2.6.2
 item --gap Windows PE
 item hirenbootcd ${space} Hiren's BootCD PE
 choose imgname || goto custom_exit
 echo ${cls}
 
-iseq ${imgname} hirenbootcd && goto hirenbootcd
+iseq ${imgname} hirenbootcd && goto hirenbootcd ||
+iseq ${imgname} rescuezilla && goto rescuezilla ||
 goto custom_install
-goto custom_exit
 
 :custom_install
 imgfree
@@ -37,7 +39,15 @@ initrd -n bootmgr  ${hiren_url}/BOOTMGR          bootmgr
 initrd -n bcd      ${hiren_url}/boot/bcd         bcd
 initrd -n boot.sdi ${hiren_url}/boot/boot.sdi    boot.sdi
 initrd -n boot.wim ${hiren_url}/sources/boot.wim boot.wim
-boot
+boot || goto custom_exit
+
+:rescuezilla
+imgfree
+set rz_url ${base_url}/rescuezilla
+set rz_iso rescuezilla-2.6.2-64bit.resolute.iso
+kernel ${rz_url}/vmlinuz initrd=initrd.lz root=/dev/ram0 ip=dhcp boot=casper url=${rz_url}/${rz_iso} fsck.mode=skip noprompt edd=on || goto custom_exit
+initrd -n initrd.lz ${rz_url}/initrd.lz || goto custom_exit
+boot || goto custom_exit
 
 :sample_second_menu
 echo Chains into another menu...
