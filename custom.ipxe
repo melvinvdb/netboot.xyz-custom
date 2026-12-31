@@ -18,11 +18,13 @@ item --gap Imaging
 item rescuezilla ${space} Rescuezilla 2.6.2
 item --gap Windows PE
 item hirenbootcd ${space} Hiren's BootCD PE
+item win11 ${space} Windows 11 Setup
 choose imgname || goto custom_exit
 echo ${cls}
 
 iseq ${imgname} hirenbootcd && goto hirenbootcd ||
 iseq ${imgname} rescuezilla && goto rescuezilla ||
+iseq ${imgname} win11 && goto win11 ||
 goto custom_install
 
 :custom_install
@@ -39,6 +41,18 @@ initrd -n bootmgr  ${hiren_url}/BOOTMGR          bootmgr
 initrd -n bcd      ${hiren_url}/boot/bcd         bcd
 initrd -n boot.sdi ${hiren_url}/boot/boot.sdi    boot.sdi
 initrd -n boot.wim ${hiren_url}/sources/boot.wim boot.wim
+boot || goto custom_exit
+
+:win11
+imgfree
+set win_url ${base_url}/win11
+kernel http://${boot_domain}/wimboot || goto custom_exit
+initrd -n install.bat  ${win_url}/install.bat      install.bat  || goto custom_exit
+initrd -n winpeshl.ini ${win_url}/winpeshl.ini     winpeshl.ini || goto custom_exit
+initrd -n bootmgr      ${win_url}/bootmgr          bootmgr      || goto custom_exit
+initrd -n bcd          ${win_url}/boot/bcd         bcd          || goto custom_exit
+initrd -n boot.sdi     ${win_url}/boot/boot.sdi    boot.sdi     || goto custom_exit
+initrd -n boot.wim     ${win_url}/sources/boot.wim boot.wim     || goto custom_exit
 boot || goto custom_exit
 
 :rescuezilla
